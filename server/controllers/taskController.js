@@ -1,39 +1,29 @@
-const Task = require('../models/taskModel'); // Jo model kal banaya tha usay import kiya
+const Task = require('../models/taskModel');
 
-// 1. Create Task (Database mein naya task save karne ke liye)
-// Route: POST /api/tasks
+// 1. Create Task (Sirf logged-in user ke liye save hoga)
 const createTask = async (req, res) => {
   try {
     const { title, description, status, dueDate } = req.body;
 
-    // .create() Mongoose ka method hai jo direct Atlas par data insert karta hai
     const newTask = await Task.create({
+      user: req.user.id, // Middleware se user ki ID utha kar attach kar di!
       title,
       description,
       status,
       dueDate
     });
 
-    res.status(201).json({
-      success: true,
-      message: 'Task created successfully in MongoDB! 🍃',
-      data: newTask
-    });
+    res.status(201).json({ success: true, data: newTask });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: 'Task create nahi ho saka',
-      error: error.message
-    });
+    res.status(400).json({ success: false, error: error.message });
   }
 };
 
-// 2. Get All Tasks (Database se saare tasks nikalne ke liye)
-// Route: GET /api/tasks
+// 2. Get All Tasks (Sirf is user ke apne tasks lekar aao)
 const getTasks = async (req, res) => {
   try {
-    // .find() saare documents le aata hai, .sort() naye tasks ko sabse upar rakhta hai
-    const tasks = await Task.find().sort({ createdAt: -1 });
+    // Mongoose ka .find() ab filter karega sirf is specific user ke tasks
+    const tasks = await Task.find({ user: req.user.id }).sort({ createdAt: -1 });
 
     res.status(200).json({
       success: true,
@@ -41,15 +31,8 @@ const getTasks = async (req, res) => {
       data: tasks
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Tasks fetch nahi ho sakay',
-      error: error.message
-    });
+    res.status(500).json({ success: false, error: error.message });
   }
 };
 
-module.exports = {
-  createTask,
-  getTasks
-};
+module.exports = { createTask, getTasks };

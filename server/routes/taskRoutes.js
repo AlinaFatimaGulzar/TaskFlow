@@ -1,10 +1,10 @@
 const express = require('express');
 const router = express.Router();
-const { createTask, getTasks } = require('../controllers/taskController');
+const { getTasks, createTask } = require('../controllers/taskController');
+const { protect } = require('../middlewares/authMiddleware');
 
-// Mapping routes to controller functions
 router.route('/')
-  .post(createTask)
-  .get(getTasks);
+  .get(protect, getTasks)
+  .post(protect, createTask);
 
 module.exports = router;
